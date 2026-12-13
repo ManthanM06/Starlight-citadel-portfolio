@@ -1,3 +1,4 @@
+import { Dungeon, Dojo, Save } from "./components/World";
 import { Status, Quests } from "./components/Quests";
 import { createRoot } from "react-dom/client";
 import { useState, useEffect, useRef } from "react";
@@ -154,6 +155,9 @@ function App() {
         </section>
         <Status />
         <Quests />
+        <Dungeon />
+        <Dojo />
+        <Save />
       </main>
       <PixelCursor />
       <PixelTransition />
