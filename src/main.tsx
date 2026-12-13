@@ -1,20 +1,154 @@
-import "./game/atlas";
 import { createRoot } from "react-dom/client";
+import { useState, useEffect, useRef } from "react";
+import { MotionConfig, motion } from "motion/react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useGSAP } from "@gsap/react";
 import "./style.css";
+import "./world.css";
 import { name, intro } from "./data/citadelData";
-import { PixelPanel, PixelButton } from "./components/Pixel";
-createRoot(document.getElementById("root")!).render(
-  <section>
-    <PixelPanel>
-      <h1>Starlight Citadel</h1>
-      <p>
-        {name} · {intro}
-      </p>
-      <PixelButton
-        onClick={() => (document.documentElement.dataset.theme = "light")}
-      >
-        Shrine
-      </PixelButton>
-    </PixelPanel>
-  </section>,
-);
+import { PixelCursor } from "./components/PixelCursor";
+import { PixelTransition, jump, theme } from "./components/PixelTransition";
+import { toggle } from "./audio/retroSfx";
+import { Sprite } from "./components/Sprite";
+gsap.registerPlugin(ScrollTrigger, useGSAP);
+const stages = ["Arena", "Status", "Quests", "Dungeon", "Dojo", "Save"];
+function App() {
+  const [active, setActive] = useState(0),
+    [light, setLight] = useState(false),
+    [sfx, setSfx] = useState(false);
+  const root = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const sections = Array.from(document.querySelectorAll("section"));
+    function update() {
+      setActive(
+        scrollY + innerHeight >= document.documentElement.scrollHeight - 2 &&
+          scrollY > 0
+          ? sections.length - 1
+          : Math.max(
+              0,
+              sections.filter(
+                (s) => s.getBoundingClientRect().top < innerHeight * 0.42,
+              ).length - 1,
+            ),
+      );
+    }
+    window.addEventListener("scroll", update, { passive: true });
+    update();
+    return () => window.removeEventListener("scroll", update);
+  }, []);
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion:no-preference)", () => {
+        gsap
+          .timeline({ defaults: { duration: 0.45, ease: "power3.out" } })
+          .from(".title>*", { y: 12, opacity: 0, stagger: 0.065 });
+        gsap
+          .timeline({
+            scrollTrigger: {
+              trigger: "#stage0",
+              start: "top top",
+              end: "bottom top",
+              scrub: true,
+            },
+            defaults: { ease: "none" },
+          })
+          .to(".sky", { yPercent: 10 }, 0)
+          .to(".stars", { yPercent: 28 }, 0);
+        root.current
+          ?.querySelectorAll("h2")
+          .forEach((el) =>
+            gsap.from(el, {
+              x: -16,
+              opacity: 0,
+              duration: 0.35,
+              scrollTrigger: {
+                trigger: el,
+                start: "clamp(top 94%)",
+                once: true,
+              },
+            }),
+          );
+      });
+      return () => mm.revert();
+    },
+    { scope: root },
+  );
+  return (
+    <MotionConfig reducedMotion="user">
+      <header>
+        <div className="hud">
+          <button className="party" onClick={() => jump(0)}>
+            <Sprite sheet={2} index={0} size={50} />
+            <span>
+              {name}
+              <small aria-label="3 hearts">
+                <i />
+                <i />
+                <i />
+              </small>
+            </span>
+          </button>
+          <nav aria-label="Stages">
+            {stages.map((s, i) => (
+              <button
+                key={s}
+                onClick={() => jump(i)}
+                aria-current={i === active ? "location" : undefined}
+              >
+                <small>0{i}</small>
+                {s}
+                {active === i && (
+                  <motion.i
+                    layoutId="stage"
+                    transition={{ type: "spring", stiffness: 450, damping: 36 }}
+                  />
+                )}
+              </button>
+            ))}
+          </nav>
+          <div className="options">
+            <button aria-pressed={sfx} onClick={() => setSfx(toggle())}>
+              <b className="speaker" />
+              SFX {sfx ? "ON" : "OFF"}
+            </button>
+            <button
+              data-theme-button
+              aria-pressed={light}
+              onClick={() =>
+                theme(() => {
+                  document.documentElement.dataset.theme = light
+                    ? "dark"
+                    : "light";
+                  setLight(!light);
+                })
+              }
+            >
+              <b className="moon" />
+              {light ? "SHRINE" : "NIGHT"}
+            </button>
+          </div>
+        </div>
+      </header>
+      <main ref={root}>
+        <section id="stage0" tabIndex={-1}>
+          <div className="scene">
+            <div className="sky" />
+            <div className="stars" />
+            <div className="title">
+              <div className="stage">STAGE 00</div>
+              <h1>Starlight Citadel</h1>
+              <p>
+                Hi, I’m <strong>{name}</strong>. {intro}
+              </p>
+            </div>
+          </div>
+        </section>
+      </main>
+      <PixelCursor />
+      <PixelTransition />
+    </MotionConfig>
+  );
+}
+createRoot(document.getElementById("root")!).render(<App />);
