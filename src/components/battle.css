@@ -8,8 +8,8 @@
   clip-path: inset(0);
 }
 .sky {
-  background-size: 120% 100%;
-  top: -2%;
+  background-size: 122% 100%;
+  top: 0;
   bottom: 0;
 }
 .title {
@@ -32,7 +32,7 @@
 }
 .gauges {
   position: absolute;
-  top: 42%;
+  top: 37%;
   left: 0;
   right: 0;
   display: flex;
@@ -52,7 +52,7 @@
   max-width: 460px;
 }
 .gauges > div:first-child {
-  padding-top: 7%;
+  padding-top: 8%;
 }
 .bar {
   height: 16px;
@@ -218,17 +218,22 @@ kbd {
   }
   .gauges {
     padding: 0 1%;
-    font-size: 15px;
-    top: 42%;
+    font-size: 14px;
+    top: 43%;
   }
   .gauges > div {
     width: 48vw;
   }
   .gauges > div:first-child {
-    padding-top: 9%;
+    padding-top: 15%;
   }
   .sky {
-    inset-inline: -37%;
+    inset-inline: -28%;
+    top: -48px;
+  }
+  .title p {
+    font-size: 14px;
+    padding-inline: 5px;
   }
   .alert,
   .result {
@@ -249,34 +254,70 @@ kbd {
 #stage0 {
   overflow: clip;
 }
-.sky {
-  inset-block: 0;
-  background-size: 116% 100%;
+[data-theme="light"] .sky {
+  background-color: #f4c16766;
+  background-blend-mode: screen;
 }
-.gauges {
-  top: 38%;
+[data-theme="light"] .scene:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #f5efe21a;
+  z-index: -1;
 }
-.gauges > div:first-child {
-  padding-top: 8%;
+[data-theme="light"] .stage {
+  text-shadow:
+    1px 2px #0d0d18,
+    -1px -1px #0d0d18;
 }
-@media (max-width: 1000px) {
-  .gauges {
-    top: 40%;
+
+@media (min-width: 1600px) {
+  .scene {
+    height: min(50vw, 900px);
   }
-  .sky {
-    background-size: 100% 100%;
-  }
 }
-@media (max-width: 630px) {
-  .gauges {
-    top: 41%;
+@media (max-height: 500px) and (orientation: landscape) {
+  .scene:has(.alert) .alert {
+    top: 6%;
+    max-width: 33%;
     font-size: 14px;
   }
-  .title p {
-    font-size: 14px;
-    padding-inline: 5px;
+  .scene:has(.alert) .gauges {
+    padding: 0 3%;
+  }
+}
+
+@media (max-width: 800px) {
+  .commands .row {
+    gap: 9px;
+  }
+  .commands .pixel {
+    font-size: 16px;
+  }
+}
+@media (min-width: 801px) and (max-width: 1100px) {
+  .gauges > div {
+    width: 28vw;
+  }
+  .gauges {
+    top: 39%;
+  }
+}
+
+@media (min-width: 1001px) and (max-height: 850px) {
+  .scene {
+    height: clamp(500px, 100svh - 222px, 46vw);
+  }
+  .title {
+    padding-top: 22px;
+  }
+  .title h1 {
+    font-size: min(7vw, 11.5svh);
+  }
+  .gauges {
+    font-size: clamp(18px, 2.8svh, 24px);
   }
   .gauges > div:first-child {
-    padding-top: 12%;
+    padding-top: 5%;
   }
 }

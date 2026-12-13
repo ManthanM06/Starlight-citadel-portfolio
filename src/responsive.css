@@ -1,0 +1,106 @@
+#stage1 .tree p {
+  min-height: 4.8em;
+}
+.gridmap button:focus-visible {
+  z-index: 1;
+  outline-offset: 0;
+}
+.gridmap button > * {
+  pointer-events: none;
+}
+.quest > span,
+.note > div {
+  min-width: 0;
+}
+@media (max-width: 630px) {
+  .quest {
+    gap: 10px;
+  }
+  .options button {
+    min-height: 44px;
+  }
+  .hud {
+    padding-inline: max(8px, env(safe-area-inset-left));
+  }
+}
+@media (max-width: 365px) {
+  .touch button {
+    padding-inline: 2px;
+  }
+  .row {
+    gap: 7px;
+  }
+  .shelf button {
+    font-size: 12px;
+  }
+  .commands .pixel {
+    font-size: 14px;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .hud {
+    height: 46px;
+    padding: 0 8px;
+    flex-wrap: nowrap;
+  }
+  .hud nav {
+    order: 0;
+    height: 100%;
+    justify-content: space-evenly;
+    width: auto;
+    flex: 1;
+  }
+  .hud .party canvas,
+  .party small,
+  nav small {
+    display: none;
+  }
+  .options button {
+    min-height: 34px;
+    padding: 3px;
+  }
+  :root {
+    scroll-padding-top: 48px;
+  }
+  .scene {
+    height: 430px;
+  }
+  .scene:has(.alert) {
+    height: calc(100svh - 162px);
+    min-height: 190px;
+  }
+  .scene:has(.alert) .gauges {
+    top: 3%;
+    font-size: 14px;
+  }
+  .scene:has(.alert) .alert {
+    top: 3%;
+    font-size: 13px;
+  }
+  .scene:has(.alert) .commands {
+    padding: 4px;
+  }
+  .scene:has(.alert) .touch {
+    margin-top: 6px;
+  }
+  .scene:has(.alert) .bar {
+    height: 10px;
+    border-width: 2px;
+  }
+}
+@media (max-height: 500px) and (max-width: 620px) and (orientation: landscape) {
+  .hud .party {
+    display: none;
+  }
+  .hud .options b {
+    display: none;
+  }
+  .commands .row {
+    display: flex;
+    gap: 4px;
+  }
+  .commands .pixel {
+    padding: 4px;
+    font-size: 13px;
+  }
+}

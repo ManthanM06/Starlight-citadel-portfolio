@@ -21,6 +21,10 @@ export function PixelCursor() {
           target.closest<HTMLElement>("[data-cursor]")?.dataset.cursor ||
           (target.closest("button,a") ? "pointer" : "default");
         el.style.opacity = "1";
+        if (reduced()) {
+          gsap.set(el, { x: e.clientX, y: e.clientY });
+          return;
+        }
         x(e.clientX);
         y(e.clientY);
       }

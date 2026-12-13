@@ -1,13 +1,18 @@
+import { HeroBossArena } from "./components/HeroBossArena";
 import { Dungeon, Dojo, Save } from "./components/World";
 import { Status, Quests } from "./components/Quests";
 import { createRoot } from "react-dom/client";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { MotionConfig, motion } from "motion/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import "./style.css";
 import "./world.css";
+import "./components/battle.css";
+import "./components/quests.css";
+import "./components/later.css";
+import "./responsive.css";
 import { name, intro } from "./data/citadelData";
 import { PixelCursor } from "./components/PixelCursor";
 import { PixelTransition, jump, theme } from "./components/PixelTransition";
@@ -15,11 +20,36 @@ import { toggle } from "./audio/retroSfx";
 import { Sprite } from "./components/Sprite";
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 const stages = ["Arena", "Status", "Quests", "Dungeon", "Dojo", "Save"];
-import { HeroBossArena } from "./components/HeroBossArena";
-import { useCallback } from "react";
+
+function Fixtures() {
+  const params = new URLSearchParams(location.search);
+  if (!params.has("data")) return null;
+  return (
+    <div className="fixtures">
+      {["demo", "worst", "empty", "one", "1000"].map((v) => (
+        <a key={v} href={"?data=" + v + "#stage2"}>
+          {v === "demo" ? "Demo data" : v === "worst" ? "Worst case" : v}
+        </a>
+      ))}
+    </div>
+  );
+}
 function App() {
-  const [bossDefeated, defeat] = useState(false);
-  const clear = useCallback(() => defeat(true), []);
+  const [bossDefeated, defeat] = useState(() => {
+    try {
+      return localStorage.getItem("citadel.clear.v1") === "1";
+    } catch {
+      return false;
+    }
+  });
+  const clear = useCallback(() => {
+    defeat(true);
+    try {
+      localStorage.setItem("citadel.clear.v1", "1");
+    } catch {
+      /* Session-only reward when storage is blocked. */
+    }
+  }, []);
   const [active, setActive] = useState(0),
     [light, setLight] = useState(false),
     [sfx, setSfx] = useState(false);
@@ -60,7 +90,7 @@ function App() {
             },
             defaults: { ease: "none" },
           })
-          .to(".sky", { yPercent: 10 }, 0)
+          .to(".sky", { yPercent: 4 }, 0)
           .to(".stars", { yPercent: 28 }, 0);
         root.current?.querySelectorAll("h2").forEach((el) =>
           gsap.from(el, {
@@ -81,6 +111,9 @@ function App() {
   );
   return (
     <MotionConfig reducedMotion="user">
+      <a href="#stage2" className="skip">
+        Skip to projects
+      </a>
       <header>
         <div className="hud">
           <button className="party" onClick={() => jump(0)}>
@@ -159,6 +192,7 @@ function App() {
         <Dojo />
         <Save />
       </main>
+      {import.meta.env.DEV && <Fixtures />}
       <PixelCursor />
       <PixelTransition />
     </MotionConfig>

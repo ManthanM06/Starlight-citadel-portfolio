@@ -6,7 +6,8 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "check": "node scripts/check.mjs"
+    "check": "node scripts/verify.js && node scripts/check.mjs",
+    "journey": "node scripts/journey.mjs"
   },
   "dependencies": {
     "@fontsource-variable/pixelify-sans": "^5.3.1",

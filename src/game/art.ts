@@ -134,8 +134,8 @@ export function render(
     y = 305 - Math.round(b.y),
     bob = reduce ? 0 : Math.round(4 * Math.sin(t / 18)),
     a = b.age,
-    wide = Math.max(1, aspect),
-    h = Math.min(1, aspect);
+    wide = Math.min(2, aspect),
+    h = wide / aspect;
   c.clearRect(0, 0, 640, 360);
   c.save();
   if (!reduce && b.trauma > 0)
@@ -159,6 +159,15 @@ export function render(
       py = 295 - ((i * 79 + Math.floor(t / 4)) % 138);
     box(px, py, 2, 2, i % 2 ? 9 : 6);
   }
+  // Stepped star glints keep the title silhouette and moon clear.
+  for (let i = 0; i < 9; i++) {
+    const sx = i % 2 ? 34 + ((i * 59) % 78) : 535 + ((i * 23) % 85);
+    const sy = 12 + ((i * 61) % 128);
+    const r = 1 + Math.round(1.5 + 1.5 * Math.sin(t / 22 + i));
+    box(sx - r, sy, 2 * r + 1, 1, 9);
+    box(sx, sy - r - 1, 1, 2 * r + 3, 9);
+    box(sx - 1, sy - 1, 3, 3, 4);
+  }
   box(x - 30, 302, 60, 5, 1);
   box(441, 302, 80, 4, 1);
   if (b.mode === "won") {
@@ -170,16 +179,23 @@ export function render(
         5,
         i % 2 ? 9 : 8,
       );
-    stamp(c, 3, 1, 480, 254 + bob, 68);
+    c.save();
+    c.translate(480, 254 + bob);
+    c.scale(wide, h);
+    if (!stamp(c, 3, 1, 0, 0, 68)) {
+      c.translate(-32, -32);
+      fallback(c, 3, 1);
+    }
+    c.restore();
   } else {
     monster(
       480,
-      232 + bob,
+      Math.round(299 - 68 * h) + bob,
       b.attack >= 0 && a < 54 ? 4 : b.phase === 2 ? 6 : Math.floor(t / 12) % 4,
     );
     if (b.freeze && !reduce) {
       c.globalCompositeOperation = "lighter";
-      monster(480, 232 + bob, 0);
+      monster(480, Math.round(299 - 68 * h) + bob, 0);
       c.globalCompositeOperation = "source-over";
     }
   }
@@ -264,7 +280,10 @@ export function render(
   for (const l of b.labels)
     if (l.life) {
       c.save();
-      c.translate(Math.max(100, Math.min(l.x, 520)), Math.round(l.y));
+      c.translate(
+        Math.max(100, Math.min(l.x, 640 - 100 * wide)),
+        Math.round(l.y),
+      );
       c.scale(wide, h);
       c.font = 'bold 15px "Pixelify Sans Variable"';
       c.textAlign = "center";

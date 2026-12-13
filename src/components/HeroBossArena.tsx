@@ -1,11 +1,11 @@
 import { useEffect, useState, useRef } from "react";
+import { name } from "../data/citadelData";
 import { Battle, attacks, type Action } from "../game/battle";
 import { render } from "../game/art";
 import { ready, stamp } from "../game/atlas";
 import { sound } from "../audio/retroSfx";
 import { PixelButton } from "./Pixel";
-import { jump, reduced } from "./PixelTransition";
-import "./battle.css";
+import { jump } from "./PixelTransition";
 const keys: Record<string, Action> = {
   KeyA: "left",
   ArrowLeft: "left",
@@ -53,6 +53,8 @@ export function HeroBossArena({ clear }: { clear: () => void }) {
   useEffect(() => {
     const canvas = ref.current!,
       c = canvas.getContext("2d")!;
+    const media = matchMedia("(prefers-reduced-motion:reduce)");
+    let dirty = true;
     let id = 0,
       time = 0,
       last = 0,
@@ -62,9 +64,10 @@ export function HeroBossArena({ clear }: { clear: () => void }) {
       alive = true,
       previous = "";
     function resize() {
+      dirty = true;
       c.imageSmoothingEnabled = false;
       aspect = Math.min(
-        1.85,
+        3,
         (canvas.clientHeight * 640) / (canvas.clientWidth * 360),
       );
     }
@@ -73,6 +76,7 @@ export function HeroBossArena({ clear }: { clear: () => void }) {
     resize();
     ready.then(() => {
       if (!alive) return;
+      dirty = true;
       const bg = document.createElement("canvas");
       bg.width = 640;
       bg.height = 360;
@@ -113,6 +117,7 @@ export function HeroBossArena({ clear }: { clear: () => void }) {
         attack = b.age < 90 ? b.attack : -1;
       const tag = [mode, b.hp, b.boss, b.meter, b.phase, attack].join("/");
       if (tag !== previous) {
+        dirty = true;
         previous = tag;
         set({
           mode,
@@ -123,8 +128,14 @@ export function HeroBossArena({ clear }: { clear: () => void }) {
           attack,
         });
       }
-      const quiet = reduced();
-      render(c, b, quiet ? 0 : time, aspect, quiet);
+      const quiet = media.matches;
+      if (
+        dirty ||
+        (!paused.current && (!quiet || mode === "play" || mode === "demo"))
+      ) {
+        dirty = false;
+        render(c, b, quiet ? 0 : time, aspect, quiet);
+      }
       id = requestAnimationFrame(loop);
     }
     function sync() {
@@ -146,6 +157,11 @@ export function HeroBossArena({ clear }: { clear: () => void }) {
       game.current.keys.clear();
       if (game.current.mode === "play") paused.current = true;
     }
+    function release() {
+      game.current.keys.clear();
+      game.current.buffer.clear();
+    }
+    canvas.addEventListener("blur", release);
     window.addEventListener("blur", blur);
     function key(e: KeyboardEvent) {
       if (!visible || document.hidden || document.querySelector("dialog[open]"))
@@ -179,6 +195,7 @@ export function HeroBossArena({ clear }: { clear: () => void }) {
       ro.disconnect();
       cancelAnimationFrame(id);
       document.removeEventListener("visibilitychange", sync);
+      canvas.removeEventListener("blur", release);
       window.removeEventListener("blur", blur);
       window.removeEventListener("keydown", key);
       window.removeEventListener("keyup", key);
@@ -207,8 +224,15 @@ export function HeroBossArena({ clear }: { clear: () => void }) {
       />
       <div className="gauges">
         <div>
-          <span>Manthan</span>
-          <div className="bar">
+          <span>{name}</span>
+          <div
+            className="bar"
+            role="meter"
+            aria-label="Hero health"
+            aria-valuenow={hp}
+            aria-valuemin={0}
+            aria-valuemax={100}
+          >
             <i style={{ transform: "scaleX(" + hp / 100 + ")" }} />
           </div>
           {playing && (
@@ -221,7 +245,14 @@ export function HeroBossArena({ clear }: { clear: () => void }) {
         </div>
         <div>
           <span>Heisenbug Leviathan</span>
-          <div className="bar">
+          <div
+            className="bar"
+            role="meter"
+            aria-label="Boss health"
+            aria-valuenow={boss}
+            aria-valuemin={0}
+            aria-valuemax={1000}
+          >
             <i style={{ transform: "scaleX(" + boss / 1000 + ")" }} />
           </div>
           {playing && <small>Phase 0{phase + 1}</small>}
@@ -281,9 +312,18 @@ export function HeroBossArena({ clear }: { clear: () => void }) {
             <button
               key={a}
               aria-label={a}
+              onClick={(e) => {
+                if (!e.detail) {
+                  if (!playing || auto.current) start();
+                  game.current.press(a);
+                  game.current.keys.delete(a);
+                }
+              }}
               onPointerDown={(e) => {
+                e.preventDefault();
                 e.currentTarget.setPointerCapture(e.pointerId);
                 if (!playing || auto.current) start();
+                if (paused.current) pause();
                 game.current.press(a);
               }}
               onLostPointerCapture={() => game.current.keys.delete(a)}

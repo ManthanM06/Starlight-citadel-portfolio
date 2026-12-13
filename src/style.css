@@ -150,3 +150,30 @@ section {
     scroll-behavior: auto !important;
   }
 }
+:root {
+  color-scheme: dark;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+.skip,
+.fixtures {
+  position: fixed;
+  z-index: 101;
+  padding: 8px;
+  background: var(--surface-panel);
+}
+.skip:not(:focus) {
+  transform: translateY(-120%);
+}
+.fixtures {
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 10px;
+  font: 13px var(--font-body);
+}
+dialog {
+  overscroll-behavior: contain;
+}

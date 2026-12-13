@@ -82,7 +82,7 @@ export const classes = [
     ],
   },
 ];
-export const projects = [
+const portfolio = [
   {
     title: "VecDB",
     rank: "S",
@@ -132,6 +132,32 @@ export const projects = [
     live: "",
   },
 ];
+const fixture = import.meta.env.DEV
+  ? new URLSearchParams(location.search).get("data")
+  : null;
+export const projects =
+  fixture === "empty"
+    ? []
+    : fixture === "one"
+      ? portfolio.slice(0, 1)
+      : fixture === "1000"
+        ? Array.from({ length: 1000 }, (_, i) => ({
+            ...portfolio[i % 4],
+            repo: "sample-" + i,
+            title: "Archive " + (i + 1),
+          }))
+        : fixture === "worst"
+          ? portfolio.map((p, i) => ({
+              ...p,
+              title: [
+                "DistributedVectorSearchAndRecommendationEngine",
+                "東京の交通案内 🚆",
+                "Q",
+                "Aleksandra Wiśniewska-Kowalczyk",
+              ][i],
+              summary: i ? p.summary : "",
+            }))
+          : portfolio;
 // Example data pending confirmation
 export const solved = 500,
   difficulties = [

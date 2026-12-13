@@ -106,6 +106,14 @@ export class Battle {
     }
     return false;
   }
+  finish(mode: "won" | "lost") {
+    this.mode = mode;
+    this.attack = -1;
+    this.state = "idle";
+    this.y = this.swing = this.trauma = this.freeze = this.immune = 0;
+    for (const l of this.labels) l.life = 0;
+    this.keys.clear();
+  }
   step() {
     if (this.mode !== "play" && this.mode !== "demo") return;
     if (this.freeze) {
@@ -220,7 +228,7 @@ export class Battle {
               this.next = this.tick + 40;
             }
             if (!this.boss) {
-              this.mode = "won";
+              this.finish("won");
               this.cue("save");
               return;
             }
@@ -236,7 +244,7 @@ export class Battle {
       this.cue("hurt");
       if (this.attack === 4) this.slow = 100;
       this.label("−17", this.x, 202 - this.y);
-      if (!this.hp) this.mode = "lost";
+      if (!this.hp) this.finish("lost");
     }
   }
 }

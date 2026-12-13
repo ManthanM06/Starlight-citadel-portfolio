@@ -19,7 +19,6 @@ import {
   name,
 } from "../data/citadelData";
 import { sound } from "../audio/retroSfx";
-import "./later.css";
 function Count({ to }: { to: number }) {
   const ref = useRef<HTMLSpanElement>(null),
     visible = useInView(ref, { once: true }),
@@ -55,7 +54,7 @@ function Trial() {
     let id = 0;
     const begin = performance.now();
     function animate(t: number) {
-      const n = quiet ? limit : Math.floor((t - begin) / 35);
+      const n = quiet ? limit : Math.max(0, Math.floor((t - begin) / 35));
       progress(n);
       if (n < limit) id = requestAnimationFrame(animate);
       else {
@@ -77,12 +76,17 @@ function Trial() {
       return next;
     });
   }
+  const [cell, setCell] = useState(start);
   const current = paths[view],
     complete = step >= current.order.length;
+  const visitedCells = new Set(current.order.slice(0, step));
   return (
     <Panel className="trial">
       <h3>Dungeon path trial</h3>
-      <p>Draw walls between S and G. Each step costs one.</p>
+      <p>
+        Draw walls between S and G. Each step costs one. Use arrow keys and
+        Space or tap a tile.
+      </p>
       <div
         className="gridmap"
         onPointerMove={(e) => {
@@ -97,11 +101,30 @@ function Trial() {
       >
         {Array.from({ length: 126 }, (_, i) => {
           const wall = walls.has(i),
-            visited = current.order.slice(0, step).includes(i);
+            visited = visitedCells.has(i);
           return (
             <button
               key={i}
               data-cell={i}
+              tabIndex={cell === i ? 0 : -1}
+              onFocus={() => setCell(i)}
+              onKeyDown={(e) => {
+                const offset: Record<string, number> = {
+                  ArrowUp: -14,
+                  ArrowDown: 14,
+                  ArrowLeft: -1,
+                  ArrowRight: 1,
+                };
+                if (!offset[e.key]) return;
+                e.preventDefault();
+                const dest = i + offset[e.key];
+                if (Math.abs((dest % 14) - (i % 14)) <= 1)
+                  e.currentTarget.parentElement
+                    ?.querySelector<HTMLButtonElement>(
+                      '[data-cell="' + dest + '"]',
+                    )
+                    ?.focus();
+              }}
               aria-label={
                 i === start
                   ? "Start"
@@ -322,7 +345,8 @@ export function Dojo() {
             ))}
           </div>
           <small className="muted">
-            12 weeks · Example log · Brighter days mean heavier sessions
+            12 weeks · Example log · Pink for light sessions, gold for steady,
+            red rim for heavy
           </small>
         </div>
       </div>
@@ -360,7 +384,7 @@ export function Save() {
           <div className="hovering">
             <Sprite sheet={3} index={1} size={148} />
           </div>
-          {branch ? "Close menu" : "Touch the crystal"}
+          {branch ? "Close menu" : "Contact " + name}
         </button>
         <AnimatePresence>
           {branch > 0 && (

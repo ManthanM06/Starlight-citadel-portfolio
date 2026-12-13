@@ -38,3 +38,17 @@ const idle = new Battle();
 idle.mode = "play";
 for (let i = 0; i < 1800; i++) idle.step();
 assert.equal(idle.mode, "lost");
+import { solve } from "../src/game/path.ts";
+for (let seed = 1; seed <= 100; seed++) {
+  const walls = new Set(
+    Array.from({ length: 38 }, (_, i) => ((i * i + 13) * seed) % 126),
+  );
+  walls.delete(56);
+  walls.delete(69);
+  const solutions = [0, 1, 2].map((m) => solve(walls, m));
+  for (const { order, path } of solutions) {
+    assert.equal(order.length, new Set(order).size);
+    assert.equal(path.length, solutions[0].path.length);
+    assert.ok(path.every((v) => !walls.has(v)));
+  }
+}

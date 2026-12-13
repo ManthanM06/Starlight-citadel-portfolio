@@ -5,7 +5,6 @@ import { PixelButton as Button, PixelPanel as Panel } from "./Pixel";
 import { Sprite } from "./Sprite";
 import { wipe } from "./PixelTransition";
 import { sound } from "../audio/retroSfx";
-import "./quests.css";
 export function Stage({
   n,
   title,
@@ -97,18 +96,26 @@ export function Quests() {
     [project, open] = useState<(typeof projects)[number]>();
   const dialog = useRef<HTMLDialogElement>(null),
     quiet = useReducedMotion();
+  const [count, show] = useState(12);
   const results = projects.filter((p) => filter === "All" || filter === p.type);
   return (
     <Stage n={2} title="Guild quest board">
       <div className="row mb-7">
         {["All", "ML", "Backend", "Web"].map((f) => (
-          <Button key={f} aria-pressed={filter === f} onClick={() => set(f)}>
+          <Button
+            key={f}
+            aria-pressed={filter === f}
+            onClick={() => {
+              set(f);
+              show(12);
+            }}
+          >
             {f}
           </Button>
         ))}
       </div>
       <div className="quests">
-        {results.map((p) => (
+        {results.slice(0, count).map((p) => (
           <button
             className="quest"
             key={p.repo}
@@ -131,6 +138,9 @@ export function Quests() {
         ))}
         {!results.length && <p>No matching quests. Try another class.</p>}
       </div>
+      {count < results.length && (
+        <Button onClick={() => show(count + 12)}>More quests</Button>
+      )}
       <dialog
         ref={dialog}
         aria-labelledby="scroll-name"
