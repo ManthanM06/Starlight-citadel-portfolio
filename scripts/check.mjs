@@ -12,7 +12,7 @@ try {
       reducedMotion: "reduce",
     });
     page.on("pageerror", (e) => errors.push(e.message));
-    await page.goto("http://127.0.0.1:4188");
+    await page.goto("http://127.0.0.1:4188" + host.config.base);
     await page.waitForSelector("h1");
     await page.evaluate(() => document.fonts.ready);
     for (const theme of ["dark", "light"]) {

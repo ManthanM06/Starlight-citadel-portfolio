@@ -3,7 +3,9 @@ import react from "@vitejs/plugin-react";
 import tailwind from "@tailwindcss/vite";
 export default defineConfig(({ mode }) => {
   const site = loadEnv(mode, ".").VITE_SITE_URL;
+  const base = site ? new URL(site).pathname.replace(/\/?$/, "/") : "/";
   return {
+    base,
     plugins: [
       react(),
       tailwind(),
@@ -12,9 +14,9 @@ export default defineConfig(({ mode }) => {
         transformIndexHtml(html) {
           return site
             ? html.replace(
-                'content="/og-starlight-citadel.png"',
+                'content="' + base + 'og-starlight-citadel.png"',
                 'content="' +
-                  new URL("/og-starlight-citadel.png", site).href +
+                  new URL(base + "og-starlight-citadel.png", site).href +
                   '"',
               )
             : html;

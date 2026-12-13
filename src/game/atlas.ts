@@ -14,7 +14,7 @@ const frames = new Map<string, { img: HTMLImageElement; cells: Cell[] }>();
 export const ready = Promise.all(
   sheets.map(async (name) => {
     const img = new Image(),
-      url = "/sprites/" + name;
+      url = import.meta.env.BASE_URL + "sprites/" + name;
     img.src = url + ".png";
     try {
       const [atlas] = await Promise.all([

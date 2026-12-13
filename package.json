@@ -7,7 +7,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "check": "node scripts/verify.js && node scripts/check.mjs",
-    "journey": "node scripts/journey.mjs"
+    "journey": "node scripts/journey.mjs",
+    "deploy": "export VITE_SITE_URL=https://manthanm06.github.io/Starlight-citadel-portfolio/ && npm run build && npm run check && gh-pages -d dist --nojekyll -u \"ManthanM06 <181931005+ManthanM06@users.noreply.github.com>\" -m \"chore: publish Starlight Citadel\""
   },
   "dependencies": {
     "@fontsource-variable/pixelify-sans": "^5.3.1",
@@ -25,6 +26,7 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
+    "gh-pages": "^6.3.0",
     "playwright-core": "^1.66.0",
     "prettier": "^3.10.2",
     "tailwindcss": "^4.3.5",
