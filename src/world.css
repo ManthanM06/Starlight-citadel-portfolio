@@ -483,3 +483,12 @@ h1 {
     letter-spacing: 0;
   }
 }
+.xp {
+  position: absolute;
+  top: 100%;
+  left: 12px;
+  background: var(--surface-panel);
+  color: var(--accent-gold);
+  font: 14px var(--font-rpg);
+  padding: 5px;
+}

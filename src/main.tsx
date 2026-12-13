@@ -13,7 +13,11 @@ import { toggle } from "./audio/retroSfx";
 import { Sprite } from "./components/Sprite";
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 const stages = ["Arena", "Status", "Quests", "Dungeon", "Dojo", "Save"];
+import { HeroBossArena } from "./components/HeroBossArena";
+import { useCallback } from "react";
 function App() {
+  const [bossDefeated, defeat] = useState(false);
+  const clear = useCallback(() => defeat(true), []);
   const [active, setActive] = useState(0),
     [light, setLight] = useState(false),
     [sfx, setSfx] = useState(false);
@@ -56,20 +60,18 @@ function App() {
           })
           .to(".sky", { yPercent: 10 }, 0)
           .to(".stars", { yPercent: 28 }, 0);
-        root.current
-          ?.querySelectorAll("h2")
-          .forEach((el) =>
-            gsap.from(el, {
-              x: -16,
-              opacity: 0,
-              duration: 0.35,
-              scrollTrigger: {
-                trigger: el,
-                start: "clamp(top 94%)",
-                once: true,
-              },
-            }),
-          );
+        root.current?.querySelectorAll("h2").forEach((el) =>
+          gsap.from(el, {
+            x: -16,
+            opacity: 0,
+            duration: 0.35,
+            scrollTrigger: {
+              trigger: el,
+              start: "clamp(top 94%)",
+              once: true,
+            },
+          }),
+        );
       });
       return () => mm.revert();
     },
@@ -90,6 +92,9 @@ function App() {
               </small>
             </span>
           </button>
+          {bossDefeated && (
+            <strong className="xp">BOSS CLEARED // +500 XP</strong>
+          )}
           <nav aria-label="Stages">
             {stages.map((s, i) => (
               <button
@@ -143,6 +148,7 @@ function App() {
                 Hi, I’m <strong>{name}</strong>. {intro}
               </p>
             </div>
+            <HeroBossArena clear={clear} />
           </div>
         </section>
       </main>

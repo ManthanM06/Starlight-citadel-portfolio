@@ -1,3 +1,4 @@
+import { fallback } from "../game/art";
 import { useEffect, useRef } from "react";
 import { ready, stamp } from "../game/atlas";
 export function Sprite({
@@ -18,8 +19,7 @@ export function Sprite({
         ctx = c.getContext("2d")!;
       ctx.clearRect(0, 0, 64, 64);
       if (!stamp(ctx, sheet, index, 32, 32, 64)) {
-        ctx.fillStyle = "#6DC2E8";
-        for (let i = 0; i < 24; i++) ctx.fillRect(32 - i, 8 + i * 2, i * 2, 2);
+        fallback(ctx, sheet, index);
       }
     });
     return () => {
