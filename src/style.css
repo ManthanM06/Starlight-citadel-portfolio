@@ -1,0 +1,152 @@
+@import "tailwindcss" source(none);
+@source './';
+@import "@fontsource-variable/pixelify-sans/index.css";
+@import "@fontsource-variable/plus-jakarta-sans/index.css";
+@import "@fontsource/dotgothic16/latin.css";
+@import "@fontsource/jetbrains-mono/latin.css";
+:root {
+  --bg-canvas: #161626;
+  --surface-panel: #202036;
+  --surface-raised: #2b2a46;
+  --border-ink: #0d0d18;
+  --border-bevel: #4a496e;
+  --text-primary: #f4ecd8;
+  --text-muted: #b2aecc;
+  --accent-sakura: #f07c93;
+  --accent-sky: #6dc2e8;
+  --accent-arcane: #b597f6;
+  --accent-matcha: #6fd19d;
+  --accent-gold: #f4c167;
+  --danger-crimson: #f26e7a;
+}
+[data-theme="light"] {
+  --bg-canvas: #f5efe2;
+  --surface-panel: #fffbf2;
+  --surface-raised: #eae1ce;
+  --border-ink: #262036;
+  --border-bevel: #c8bba2;
+  --text-primary: #231f33;
+  --text-muted: #544d6b;
+  --accent-sakura: #a6304e;
+  --accent-sky: #165d8c;
+  --accent-arcane: #5e3da8;
+  --accent-matcha: #186642;
+  --accent-gold: #854f0b;
+  --danger-crimson: #ad2834;
+}
+:root {
+  --font-display: "Pixelify Sans Variable", monospace;
+  --font-rpg: DotGothic16, monospace;
+  --font-body: "Plus Jakarta Sans Variable", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+  font: 500 16px/1.6 var(--font-body);
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+  scroll-padding-top: 88px;
+  overflow-wrap: anywhere;
+}
+img,
+canvas,
+.panel {
+  image-rendering: pixelated;
+}
+:focus-visible {
+  outline: 3px solid var(--accent-sky);
+  outline-offset: 4px;
+}
+::selection {
+  background: var(--accent-gold);
+  color: var(--surface-panel);
+}
+button,
+a {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+a {
+  color: var(--accent-sky);
+  text-decoration: underline;
+}
+h1,
+h2,
+h3,
+.display {
+  font: 700 clamp(2rem, 4vw, 3.7rem)/1.05 var(--font-display);
+  text-wrap: balance;
+}
+h3 {
+  font-size: 1.65rem;
+}
+.panel,
+.pixel {
+  background: var(--surface-panel);
+  border: 2px solid var(--border-ink);
+  border-radius: 0;
+  box-shadow:
+    inset 0 2px var(--border-bevel),
+    inset 2px 0 var(--border-bevel),
+    0 4px var(--border-ink);
+}
+.panel {
+  padding: clamp(14px, 2.4vw, 32px);
+  border: 12px solid var(--border-bevel);
+  border-image: var(--frame, none) 12 / 12px repeat;
+  min-width: 0;
+}
+.pixel {
+  --fill: var(--surface-raised);
+  background: var(--fill);
+  font: 600 1.125rem/1.2 var(--font-display);
+  min-height: 44px;
+  padding: 10px 16px;
+  transition: transform 130ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.pixel[aria-pressed="true"],
+.primary {
+  --fill: var(--accent-gold);
+  color: var(--surface-panel);
+  box-shadow:
+    inset 0 3px color-mix(in srgb, var(--text-primary), transparent 50%),
+    0 4px var(--border-ink);
+}
+@media (hover: hover) and (pointer: fine) {
+  .pixel:hover {
+    background: color-mix(in srgb, var(--fill), #f4ecd8 14%);
+    transform: translateY(-2px);
+  }
+}
+.pixel:active {
+  background: color-mix(in srgb, var(--fill), #0d0d18 14%);
+  box-shadow:
+    inset 0 3px var(--border-ink),
+    0 2px var(--border-bevel);
+  transform: translateY(2px);
+  transition-duration: 65ms;
+}
+section {
+  width: min(1120px, 92%);
+  margin: auto;
+  padding-block: 52px;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.gold {
+  color: var(--accent-gold);
+}
+.muted {
+  color: var(--text-muted);
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
