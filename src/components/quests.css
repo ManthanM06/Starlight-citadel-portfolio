@@ -1,0 +1,258 @@
+#stage0 {
+  display: flow-root;
+}
+section:not(#stage0) {
+  border-bottom: 2px dashed var(--border-bevel);
+}
+section:focus {
+  outline: 0;
+}
+.heading {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 32px;
+}
+.heading canvas {
+  flex: none;
+}
+.heading .gold,
+.scroll .gold,
+.kind {
+  font: 16px var(--font-rpg);
+  letter-spacing: 2px;
+}
+h2 {
+  font-size: clamp(32px, 4vw, 52px);
+}
+.classes,
+.status,
+.branches,
+.quest,
+.flow {
+  display: grid;
+  align-items: center;
+  gap: 16px;
+}
+.classes,
+.flow {
+  grid-template-columns: repeat(4, 1fr);
+}
+.classes {
+  margin-bottom: 18px;
+}
+.status {
+  grid-template-columns: 1fr 2fr;
+  gap: 6%;
+  min-height: 350px;
+}
+.profile {
+  text-align: center;
+  font: 18px var(--font-rpg);
+}
+.profile h3 {
+  color: var(--tint);
+  margin: 12px 0 6px;
+}
+.profile canvas {
+  margin: auto;
+}
+.hovering {
+  animation: breathe 2.2s steps(4) infinite alternate;
+}
+@keyframes breathe {
+  to {
+    transform: translateY(-6px);
+  }
+}
+.tree {
+  padding: 16px 0;
+}
+.tree p {
+  min-height: 5em;
+  max-width: 57ch;
+}
+.branches {
+  position: relative;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  isolation: isolate;
+  margin: 28px 0 36px;
+}
+.branches:before {
+  content: "";
+  position: absolute;
+  width: 100%;
+  height: 4px;
+  background: var(--tint);
+  z-index: -1;
+}
+.branches button[aria-pressed="true"] {
+  --fill: var(--tint);
+}
+.quest {
+  width: 100%;
+  text-align: left;
+  border-top: 2px solid var(--border-bevel);
+  padding: 24px 16px;
+  grid-template-columns: auto 1fr auto auto;
+  gap: 32px;
+}
+.quest strong {
+  display: block;
+  font: 600 28px var(--font-display);
+  margin-bottom: 5px;
+}
+.quest:focus-visible,
+.quest:hover {
+  background: var(--surface-raised);
+}
+.rank {
+  color: var(--accent-gold);
+  border: 3px double;
+  padding: 5px 10px;
+  transform: rotate(-4deg);
+  font: 700 20px var(--font-display);
+}
+.rank.A {
+  color: var(--accent-sky);
+}
+.kind {
+  letter-spacing: 0;
+  color: var(--accent-matcha);
+}
+dialog {
+  width: min(690px, 94%);
+  margin: auto;
+  background: transparent;
+  color: inherit;
+  max-height: 88dvh;
+}
+dialog::backdrop {
+  background: #0d0d18cc;
+}
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+.scroll {
+  display: grid;
+  gap: 20px;
+}
+.scroll h3 {
+  font-size: 36px;
+}
+.flow {
+  gap: 24px;
+}
+.flow li {
+  background: var(--surface-raised);
+  border: 2px solid var(--border-bevel);
+  text-align: center;
+  padding: 12px 4px;
+  font: 16px var(--font-mono);
+  position: relative;
+}
+.flow li + li:before {
+  content: "";
+  position: absolute;
+  right: 100%;
+  top: 50%;
+  width: 26px;
+  background: var(--accent-sky);
+  height: 2px;
+}
+.flow li + li:after {
+  content: "";
+  position: absolute;
+  right: calc(100% + 18px);
+  top: calc(50% - 3px);
+  width: 8px;
+  height: 8px;
+  background: var(--accent-gold);
+  animation: packet 1s steps(6) infinite;
+}
+@keyframes packet {
+  to {
+    transform: translateX(17px);
+  }
+}
+@media (max-width: 800px) {
+  .classes {
+    grid-template-columns: 1fr 1fr;
+  }
+  .status {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .branches {
+    gap: 12px;
+  }
+  .branches button {
+    padding-inline: 3px;
+  }
+  .tree p {
+    min-height: 7em;
+  }
+  .quest {
+    padding: 18px 0;
+    gap: 14px;
+  }
+  .rank {
+    font-size: 15px;
+  }
+  .quest strong {
+    font-size: 22px;
+  }
+  .heading {
+    gap: 8px;
+  }
+  .heading canvas {
+    width: 46px !important;
+    height: 46px !important;
+  }
+}
+@media (max-width: 600px) {
+  .kind {
+    display: none;
+  }
+  .quest {
+    grid-template-columns: auto 1fr auto;
+  }
+  .classes {
+    gap: 8px;
+  }
+  .classes button,
+  .branches button {
+    font-size: 16px;
+    padding: 8px 2px;
+  }
+  .flow {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .flow li + li:before {
+    top: -22px;
+    right: 50%;
+    height: 20px;
+    width: 2px;
+  }
+  .flow li + li:after {
+    top: -22px;
+    right: calc(50% - 3px);
+    animation-name: down;
+  }
+  .scroll {
+    gap: 14px;
+  }
+  .rank {
+    padding: 5px;
+  }
+  .tree p {
+    min-height: 9em;
+  }
+}
+@keyframes down {
+  to {
+    transform: translateY(13px);
+  }
+}

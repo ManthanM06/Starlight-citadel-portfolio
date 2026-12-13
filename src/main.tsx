@@ -1,3 +1,4 @@
+import { Status, Quests } from "./components/Quests";
 import { createRoot } from "react-dom/client";
 import { useState, useEffect, useRef } from "react";
 import { MotionConfig, motion } from "motion/react";
@@ -151,6 +152,8 @@ function App() {
             <HeroBossArena clear={clear} />
           </div>
         </section>
+        <Status />
+        <Quests />
       </main>
       <PixelCursor />
       <PixelTransition />
