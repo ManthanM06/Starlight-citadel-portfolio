@@ -52,3 +52,39 @@ for (let seed = 1; seed <= 100; seed++) {
     assert.ok(path.every((v) => !walls.has(v)));
   }
 }
+
+// A second contact must neither steal nor release another input.
+const pad = new Battle();
+pad.mode = "play";
+pad.hold(1, "right");
+for (let i = 0; i < 25; i++) pad.step();
+assert.equal(pad.x, 153 + 25 * 3.5);
+pad.hold(2, "slash");
+pad.hold(3, "right");
+pad.release(1);
+pad.releaseKeyboard();
+assert.ok(pad.has("right") && pad.has("slash"));
+pad.step();
+pad.release(3);
+const stop = pad.x;
+pad.step();
+assert.equal(pad.x, stop);
+assert.ok(pad.has("slash"));
+pad.release(2, true);
+assert.ok(!pad.has("slash"));
+pad.hold(4, "left");
+pad.release(4);
+pad.step();
+pad.step();
+assert.equal(pad.x, stop - 3.5);
+pad.hold(5, "right");
+pad.hold("KeyD", "right");
+pad.releaseKeyboard();
+assert.ok(pad.has("right"));
+pad.releaseAll();
+assert.ok(!pad.has("right"));
+pad.hold(6, "left");
+pad.release(6, true);
+pad.step();
+assert.equal(pad.x, stop - 3.5);
+console.log("Held, overlapping, interrupted and sub-frame inputs passed");

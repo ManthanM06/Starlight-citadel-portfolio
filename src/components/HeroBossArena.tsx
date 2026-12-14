@@ -45,9 +45,15 @@ export function HeroBossArena({ clear }: { clear: () => void }) {
     ref.current?.focus({ preventScroll: true });
     ref.current?.closest("section")?.scrollIntoView();
   }
+  function ensurePlaying() {
+    // React's HUD can still be a frame behind a simultaneous second touch.
+    if (game.current.mode !== "play") start();
+    else if (paused.current) pause();
+    return game.current;
+  }
   function pause() {
     paused.current = !paused.current;
-    game.current.keys.clear();
+    game.current.releaseAll();
     if (!paused.current) ref.current?.focus({ preventScroll: true });
   }
   useEffect(() => {
@@ -140,8 +146,7 @@ export function HeroBossArena({ clear }: { clear: () => void }) {
     }
     function sync() {
       cancelAnimationFrame(id);
-      game.current.keys.clear();
-      game.current.buffer.clear();
+      game.current.releaseAll();
       if (visible && !document.hidden) {
         last = performance.now();
         id = requestAnimationFrame(loop);
@@ -154,12 +159,11 @@ export function HeroBossArena({ clear }: { clear: () => void }) {
     io.observe(canvas);
     document.addEventListener("visibilitychange", sync);
     function blur() {
-      game.current.keys.clear();
+      game.current.releaseAll();
       if (game.current.mode === "play") paused.current = true;
     }
     function release() {
-      game.current.keys.clear();
-      game.current.buffer.clear();
+      game.current.releaseKeyboard();
     }
     canvas.addEventListener("blur", release);
     window.addEventListener("blur", blur);
@@ -169,7 +173,7 @@ export function HeroBossArena({ clear }: { clear: () => void }) {
       const b = game.current,
         a = keys[e.code];
       if (e.type === "keyup") {
-        b.keys.delete(a);
+        b.release(e.code);
         return;
       }
       if (
@@ -185,7 +189,7 @@ export function HeroBossArena({ clear }: { clear: () => void }) {
       }
       if (!a || paused.current || auto.current || e.target !== canvas) return;
       e.preventDefault();
-      if (!e.repeat) b.press(a);
+      if (!e.repeat) b.hold(e.code, a);
     }
     window.addEventListener("keydown", key);
     window.addEventListener("keyup", key);
@@ -215,11 +219,8 @@ export function HeroBossArena({ clear }: { clear: () => void }) {
         data-cursor="combat"
         aria-label="Rooftop duel. Play and approach the Leviathan, then hold J to slash. Escape pauses."
         onPointerDown={() => {
-          if (!playing || auto.current) start();
-          if (paused.current) pause();
+          ensurePlaying().tap("slash");
           ref.current?.focus({ preventScroll: true });
-          game.current.press("slash");
-          game.current.keys.delete("slash");
         }}
       />
       <div className="gauges">
@@ -305,7 +306,13 @@ export function HeroBossArena({ clear }: { clear: () => void }) {
             </span>
           ))}
         </div>
-        <div className="touch">
+        <div
+          className="touch"
+          role="group"
+          aria-label="Hold arrows to move and Slash to attack"
+          onContextMenu={(e) => e.preventDefault()}
+          onDragStart={(e) => e.preventDefault()}
+        >
           {(
             ["left", "right", "jump", "slash", "dash", "burst"] as Action[]
           ).map((a, i) => (
@@ -313,20 +320,19 @@ export function HeroBossArena({ clear }: { clear: () => void }) {
               key={a}
               aria-label={a}
               onClick={(e) => {
-                if (!e.detail) {
-                  if (!playing || auto.current) start();
-                  game.current.press(a);
-                  game.current.keys.delete(a);
-                }
+                if (e.detail === 0) ensurePlaying().tap(a);
               }}
               onPointerDown={(e) => {
+                if (e.button !== 0) return;
                 e.preventDefault();
                 e.currentTarget.setPointerCapture(e.pointerId);
-                if (!playing || auto.current) start();
-                if (paused.current) pause();
-                game.current.press(a);
+                ensurePlaying().hold(e.pointerId, a);
               }}
-              onLostPointerCapture={() => game.current.keys.delete(a)}
+              onPointerUp={(e) => game.current.release(e.pointerId)}
+              onPointerCancel={(e) => game.current.release(e.pointerId, true)}
+              onLostPointerCapture={(e) =>
+                game.current.release(e.pointerId, true)
+              }
             >
               {["◀", "▶", "↑", "Slash", "Dash", "Burst"][i]}
             </button>

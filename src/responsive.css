@@ -104,3 +104,9 @@
     font-size: 13px;
   }
 }
+/* Keep held controls within reach below the HUD on short phones. */
+@media (max-width: 630px) and (orientation: portrait) {
+  .scene:has(.alert) {
+    height: clamp(220px, 100svh - 320px - env(safe-area-inset-bottom), 510px);
+  }
+}

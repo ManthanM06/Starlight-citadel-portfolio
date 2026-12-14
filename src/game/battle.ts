@@ -40,6 +40,35 @@ export class Battle {
   next = 95;
   pool = false;
   keys = new Set<Action>();
+  // Pointer IDs and keyboard codes own their holds independently.
+  private holds = new Map<number | string, Action>();
+  hold(source: number | string, action: Action) {
+    this.holds.set(source, action);
+    this.press(action);
+  }
+  release(source: number | string, cancelled = false) {
+    const action = this.holds.get(source);
+    if (!action) return;
+    this.holds.delete(source);
+    for (const held of this.holds.values()) if (held === action) return;
+    this.keys.delete(action);
+    if (cancelled) this.buffer.delete(action);
+  }
+  releaseKeyboard() {
+    for (const source of this.holds.keys())
+      if (typeof source === "string") this.release(source, true);
+  }
+  releaseAll() {
+    this.holds.clear();
+    this.keys.clear();
+    this.buffer.clear();
+  }
+  tap(action: Action) {
+    // Preserve taps shorter than one simulation step without extending movement.
+    const duration =
+      action === "left" || action === "right" || action === "down" ? 1 : 10;
+    this.buffer.set(action, this.tick + duration);
+  }
   buffer = new Map<Action, number>();
   labels = Array.from({ length: 5 }, () => ({ life: 0, x: 0, y: 0, text: "" }));
   cue: (id: Cue) => void = () => {};
@@ -48,7 +77,7 @@ export class Battle {
   }
   press(a: Action) {
     this.keys.add(a);
-    this.buffer.set(a, this.tick + 10);
+    this.tap(a);
   }
   has(a: Action) {
     return this.keys.has(a) || (this.buffer.get(a) ?? -1) >= this.tick;
@@ -112,7 +141,7 @@ export class Battle {
     this.state = "idle";
     this.y = this.swing = this.trauma = this.freeze = this.immune = 0;
     for (const l of this.labels) l.life = 0;
-    this.keys.clear();
+    this.releaseAll();
   }
   step() {
     if (this.mode !== "play" && this.mode !== "demo") return;

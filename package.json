@@ -8,7 +8,8 @@
     "preview": "vite preview",
     "check": "node scripts/verify.js && node scripts/check.mjs",
     "journey": "node scripts/journey.mjs",
-    "deploy": "export VITE_SITE_URL=https://manthanm06.github.io/Starlight-citadel-portfolio/ && npm run build && npm run check && gh-pages -d dist --nojekyll -u \"ManthanM06 <181931005+ManthanM06@users.noreply.github.com>\" -m \"chore: publish Starlight Citadel\""
+    "deploy": "export VITE_SITE_URL=https://manthanm06.github.io/Starlight-citadel-portfolio/ && npm run build && npm run check && gh-pages -d dist --nojekyll -u \"ManthanM06 <181931005+ManthanM06@users.noreply.github.com>\" -m \"chore: publish Starlight Citadel\"",
+    "test:touch": "node scripts/touch.mjs"
   },
   "dependencies": {
     "@fontsource-variable/pixelify-sans": "^5.3.1",
